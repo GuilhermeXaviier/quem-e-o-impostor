@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem é o Impostor? - Edição Suprema</title>
+    <style>
+        :root {
+            --primary: #fe2c55; /* Cor TikTok */
+            --secondary: #25f4ee;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: white; text-align: center; padding: 20px; margin: 0; }
+        .container { max-width: 600px; margin: auto; background: var(--card-bg); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid #333; }
+        h1 { font-size: 28px; margin-bottom: 10px; background: linear-gradient(90deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        select, button { width: 100%; padding: 15px; margin: 10px 0; border-radius: 10px; border: none; font-size: 18px; font-weight: bold; }
+        select { background: #333; color: white; cursor: pointer; }
+        button { background: var(--primary); color: white; cursor: pointer; transition: transform 0.2s, background 0.2s; }
+        button:hover { transform: scale(1.02); background: #e0244a; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .card { background: #2a2a2a; padding: 30px 10px; border-radius: 15px; cursor: pointer; border: 2px solid #333; transition: 0.3s; display: flex; align-items: center; justify-content: center; min-height: 60px; }
+        .card.revelado { border-color: var(--secondary); background: #333; }
+        .hidden { display: none; }
+        .instrucao { color: #888; font-size: 14px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🕵️ QUEM É O IMPOSTOR?</h1>
+    
+    <div id="setup">
+        <p class="instrucao">Escolha o tema e clique para começar</p>
+        <select id="tema">
+            <option value="clash">🏰 Cartas do Clash Royale</option>
+            <option value="comidas">🍲 Comidas Brasileiras</option>
+            <option value="desenhos">📺 Desenhos Animados</option>
+            <option value="animes_nomes">🎞️ Nomes de Animes</option>
+            <option value="personagens">👤 Personagens de Anime</option>
+        </select>
+        <button onclick="iniciarJogo()">INICIAR JOGO</button>
+    </div>
+
+    <div id="jogo" class="hidden">
+        <p id="msg-topo">Vez do Jogador 1 abrir o card</p>
+        <div class="grid" id="cards-container">
+            <div class="card" onclick="revelar(0, this)">JOGADOR 1</div>
+            <div class="card" onclick="revelar(1, this)">JOGADOR 2</div>
+            <div class="card" onclick="revelar(2, this)">JOGADOR 3</div>
+            <div class="card" onclick="revelar(3, this)">JOGADOR 4</div>
+        </div>
+        <button onclick="voltar()" style="background: #444; margin-top: 30px;">MENU PRINCIPAL</button>
+    </div>
+</div>
+
+<script>
+    const bancoDeDados = {
+        clash: ["Arqueiras", "Bombardeiro", "Cavaleiro", "Esqueletos", "Espírito de Gelo", "Espírito de Fogo", "Espírito Elétrico", "Espírito de Cura", "Goblins", "Goblins Lanceiros", "Gangue de Goblins", "Gigante Real", "Recrutas Reais", "Bárbaros", "Servos", "Horda de Servos", "Morcegos", "Canhão", "Tesla", "Morteiro", "Flechas", "Bola de Neve", "Zap", "Entrega Real", "Gigante", "Corredor", "Valquíria", "Mini P.E.K.K.A", "Mosqueteira", "Mago", "Trio de Mosqueteiras", "Aríete de Batalha", "Golem de Gelo", "Curadora Guerreira", "Porcos Reais", "Torre de Bombas", "Torre Inferno", "Coletor de Elixir", "Cabana de Goblins", "Cabana de Bárbaros", "Fornalha", "Bola de Fogo", "Foguete", "Terremoto", "Veneno", "P.E.K.K.A", "Golem", "Esqueleto Gigante", "Príncipe", "Príncipe das Trevas", "Carrasco", "Lançador", "Bebê Dragão", "Dragão Elétrico", "Caçador", "Guardas", "Exército de Esqueletos", "Barril de Goblins", "Barril de Bárbaro", "Balão", "Bruxa", "X-Besta", "Espelho", "Clone", "Fúria", "Tornado", "Relâmpago", "Megacavaleiro", "Sparky", "Dragão Infernal", "Mago de Gelo", "Mago Elétrico", "Princesa", "Mineiro", "Bandida", "Fantasma Real", "Pescador", "Lenhador", "Bruxa Sombria", "Arqueiro Mágico", "Ram Rider", "Fênix", "O Tronco", "Cemitério", "Lava Hound", "Cavaleiro Dourado", "Rainha Arqueira", "Rei Esqueleto", "Monge", "Pequeno Príncipe", "Princesa da Torre", "Canhoneiro", "Duquesa da Daga", "Mestre Arqueiro", "Sentinela", "Dragão de Ossos", "Eletrocutadores", "Jaula de Goblin", "Máquina Voadora", "Carrinho de Canhão", "Gigante Elétrico", "Bárbaros de Elite", "Goblins com Dardos", "Escavadeira de Goblins", "Barril de Esqueleto"],
+        comidas: ["Feijoada", "Churrasco", "Pão de Queijo", "Coxinha", "Brigadeiro", "Moqueca Capixaba", "Acarajé", "Tacacá", "Vatapá", "Baião de Dois", "Feijão Tropeiro", "Arroz Carreteiro", "Pato no Tucupi", "Barreado", "Galinhada", "Tutu de Feijão", "Tapioca", "Pastel de Feira", "Empadão Goiano", "Bobó de Camarão", "Sarapatel", "Buchada de Bode", "Paçoca de Carne Seca", "Arroz com Pequi", "Canjica", "Pamonha", "Quindim", "Açaí na Tigela", "Bolo de Rolo", "Romeu e Julieta"],
+        desenhos: ["Phineas e Ferb", "Ben 10: Força Alienígena", "Star Wars: A Guerra dos Clones", "Batman: Os Bravos e Destemidos", "Hora de Aventura", "Apenas um Show", "Mutante Rex", "Justiça Jovem", "O Incrível Mundo de Gumball", "Kung Fu Panda: Lendas do Dragão Guerreiro", "Gravity Falls: Um Verão de Mistérios", "Tartarugas Ninja (2012)", "Steven Universo", "Titio Avô", "Rick and Morty", "BoJack Horseman", "Clarence, o Otimista", "Irmão do Jorel", "Star vs. as Forças do Mal", "Ursos sem Curso", "Miraculous: As Aventuras de Ladybug", "Loud House", "Voltron: Defensor Lendário", "Caçadores de Trolls: Contos de Arcadia", "DuckTales: Os Caçadores de Aventuras (2017)", "Hilda", "O Príncipe Dragão", "Amphibia", "Trem Infinito", "A Casa Coruja"],
+        personagens: ["Goku", "Vegeta", "Gohan", "Piccolo", "Trunks", "Kuririn", "Bulma", "Freeza", "Cell", "Majin Boo", "Naruto Uzumaki", "Sasuke Uchiha", "Sakura Haruno", "Kakashi Hatake", "Itachi Uchiha", "Hinata Hyuga", "Gaara", "Jiraiya", "Orochimaru", "Madara Uchiha", "Luffy", "Zoro", "Nami", "Usopp", "Sanji", "Chopper", "Nico Robin", "Franky", "Brook", "Jinbe", "Eren Yeager", "Mikasa Ackerman", "Armin Arlert", "Levi Ackerman", "Erwin Smith", "Hange Zoë", "Reiner Braun", "Bertholdt Hoover", "Annie Leonhart", "Sasha Blouse", "Light Yagami", "L Lawliet", "Ryuk", "Misa Amane", "Near", "Mello", "Teru Mikami", "Touta Matsuda", "Soichiro Yagami", "Rem", "Ash Ketchum", "Pikachu", "Misty", "Brock", "Jessie", "James", "Meowth", "Gary Oak", "Tanjiro Kamado", "Nezuko Kamado", "Zenitsu Agatsuma", "Inosuke Hashibira", "Giyu Tomioka", "Shinobu Kocho", "Kyojuro Rengoku", "Tengen Uzui", "Muzan Kibutsuji", "Akaza", "Gon Freecss", "Killua Zoldyck", "Kurapika", "Leorio", "Hisoka", "Chrollo Lucilfer", "Meruem", "Netero", "Kite", "Yuji Itadori", "Megumi Fushiguro", "Nobara Kugisaki", "Satoru Gojo", "Ryomen Sukuna", "Kento Nanami", "Maki Zenin", "Izuku Midoriya", "Katsuki Bakugo", "Shoto Todoroki", "Ochaco Uraraka", "All Might", "Shota Aizawa", "Ken Kaneki", "Touka Kirishima", "Juuzou Suzuya", "Jotaro Kujo", "Joseph Joestar", "Dio Brando", "Giorno Giovanna", "Asta", "Yami Sukehiro"],
+        animes_nomes: ["Dragon Ball Z", "Naruto", "One Piece", "Attack on Titan", "Death Note", "Pokémon", "Fullmetal Alchemist", "Os Cavaleiros do Zodíaco", "Demon Slayer", "Hunter x Hunter", "Bleach", "Jujutsu Kaisen", "My Hero Academia", "One Punch Man", "Cowboy Bebop", "Neon Genesis Evangelion", "Yu-Gi-Oh!", "Sailor Moon", "Sword Art Online", "Tokyo Ghoul", "Jojo's Bizarre Adventure", "Digimon Adventure", "Yu Yu Hakusho", "Fairy Tail", "Black Clover"]
+    };
+
+    let palavraSecreta = "";
+    let indiceImpostor = -1;
+    let jogadoresViram = 0;
+
+    function iniciarJogo() {
+        const tema = document.getElementById('tema').value;
+        const lista = bancoDeDados[tema];
+        palavraSecreta = lista[Math.floor(Math.random() * lista.length)];
+        indiceImpostor = Math.floor(Math.random() * 4);
+        jogadoresViram = 0;
+
+        document.getElementById('setup').classList.add('hidden');
+        document.getElementById('jogo').classList.remove('hidden');
+        document.getElementById('msg-topo').innerText = "Passe o celular para o Jogador 1";
+        
+        const cards = document.querySelectorAll('.card');
+        cards.forEach((card, i) => {
+            card.innerHTML = `JOGADOR ${i + 1}`;
+            card.classList.remove('revelado');
+            card.style.color = "white";
+        });
+    }
+
+    function revelar(id, elemento) {
+        if (elemento.classList.contains('revelado')) return;
+        
+        if (id === indiceImpostor) {
+            elemento.innerHTML = "🚫 VOCÊ É O IMPOSTOR!";
+            elemento.style.color = "#fe2c55";
+        } else {
+            elemento.innerHTML = `💎 PALAVRA: <br>${palavraSecreta}`;
+            elemento.style.color = "#25f4ee";
+        }
+        
+        elemento.classList.add('revelado');
+        
+        // Esconde após 1.5 segundos para o próximo jogador não ver
+        setTimeout(() => {
+            elemento.innerHTML = `JOGADOR ${id + 1}<br>(OK ✅)`;
+            elemento.style.color = "#555";
+            jogadoresViram++;
+            if(jogadoresViram < 4) {
+                document.getElementById('msg-topo').innerText = `Vez do Jogador ${id + 2}`;
+            } else {
+                document.getElementById('msg-topo').innerText = "Todos viram! Podem começar!";
+            }
+        }, 1500);
+    }
+
+    function voltar() {
+        document.getElementById('setup').classList.remove('hidden');
+        document.getElementById('jogo').classList.add('hidden');
+    }
+</script>
+
+</body>
+</html>
